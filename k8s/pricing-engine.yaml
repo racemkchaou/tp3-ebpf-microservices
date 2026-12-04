@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pricing-engine
+  namespace: perf-lab
+  labels:
+    app: pricing-engine
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pricing-engine
+  template:
+    metadata:
+      labels:
+        app: pricing-engine
+    spec:
+      containers:
+        - name: pricing-engine
+          image: pricing-engine:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: BASE_LATENCY_MS
+              value: "15"
+            - name: SLOW_PROBABILITY
+              value: "0"
+            - name: SLOW_LATENCY_MS
+              value: "600"
+            - name: ERROR_RATE
+              value: "0"
+            - name: CPU_BURN_MS
+              value: "0"
+          # Sonde TCP : evite de polluer les metriques HTTP avec des requetes de sante
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pricing-engine
+  namespace: perf-lab
+spec:
+  type: ClusterIP
+  selector:
+    app: pricing-engine
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
