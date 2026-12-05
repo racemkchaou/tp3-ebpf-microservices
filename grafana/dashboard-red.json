@@ -1,0 +1,320 @@
+{
+  "uid": "tp3-red",
+  "title": "TP3 - RED order-api / pricing-engine (eBPF)",
+  "tags": [
+    "tp3",
+    "ebpf"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Rate : debit par service (req/s)",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(http_server_request_duration_seconds_count[1m])) by (service_name)",
+          "legendFormat": "{{service_name}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Errors : part des reponses 5xx",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[1m])) by (service_name) / sum(rate(http_server_request_duration_seconds_count[1m])) by (service_name)",
+          "legendFormat": "{{service_name}} (serveur)"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(http_client_request_duration_seconds_count{service_name=~\".*order-api\",http_response_status_code=~\"5..\"}[1m])) / sum(rate(http_client_request_duration_seconds_count{service_name=~\".*order-api\"}[1m]))",
+          "legendFormat": "order-api vers pricing-engine (client)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Duration : order-api (serveur)",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum(rate(http_server_request_duration_seconds_bucket{service_name=~\".*order-api\"}[1m])) by (le))",
+          "legendFormat": "p50"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum(rate(http_server_request_duration_seconds_bucket{service_name=~\".*order-api\"}[1m])) by (le))",
+          "legendFormat": "p95"
+        },
+        {
+          "refId": "C",
+          "expr": "histogram_quantile(0.99, sum(rate(http_server_request_duration_seconds_bucket{service_name=~\".*order-api\"}[1m])) by (le))",
+          "legendFormat": "p99"
+        },
+        {
+          "refId": "D",
+          "expr": "sum(rate(http_server_request_duration_seconds_sum{service_name=~\".*order-api\"}[1m])) / sum(rate(http_server_request_duration_seconds_count{service_name=~\".*order-api\"}[1m]))",
+          "legendFormat": "moyenne"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Duration : pricing-engine (serveur)",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum(rate(http_server_request_duration_seconds_bucket{service_name=~\".*pricing-engine\"}[1m])) by (le))",
+          "legendFormat": "p50"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum(rate(http_server_request_duration_seconds_bucket{service_name=~\".*pricing-engine\"}[1m])) by (le))",
+          "legendFormat": "p95"
+        },
+        {
+          "refId": "C",
+          "expr": "histogram_quantile(0.99, sum(rate(http_server_request_duration_seconds_bucket{service_name=~\".*pricing-engine\"}[1m])) by (le))",
+          "legendFormat": "p99"
+        },
+        {
+          "refId": "D",
+          "expr": "sum(rate(http_server_request_duration_seconds_sum{service_name=~\".*pricing-engine\"}[1m])) / sum(rate(http_server_request_duration_seconds_count{service_name=~\".*pricing-engine\"}[1m]))",
+          "legendFormat": "moyenne"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Decomposition de la latence d'order-api",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(http_server_request_duration_seconds_sum{service_name=~\".*order-api\"}[1m])) / sum(rate(http_server_request_duration_seconds_count{service_name=~\".*order-api\"}[1m]))",
+          "legendFormat": "T serveur (A)"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(http_client_request_duration_seconds_sum{service_name=~\".*order-api\"}[1m])) / sum(rate(http_client_request_duration_seconds_count{service_name=~\".*order-api\"}[1m]))",
+          "legendFormat": "T client (A vers B)"
+        },
+        {
+          "refId": "C",
+          "expr": "(sum(rate(http_server_request_duration_seconds_sum{service_name=~\".*order-api\"}[1m])) / sum(rate(http_server_request_duration_seconds_count{service_name=~\".*order-api\"}[1m]))) - (sum(rate(http_client_request_duration_seconds_sum{service_name=~\".*order-api\"}[1m])) / sum(rate(http_client_request_duration_seconds_count{service_name=~\".*order-api\"}[1m])))",
+          "legendFormat": "T interne (A) = serveur - client"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "CPU de pricing-engine (coeurs) et throttling",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"perf-lab\",pod=~\"pricing-engine.*\",container=\"pricing-engine\"}[1m]))",
+          "legendFormat": "CPU utilise (coeurs)"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(container_cpu_cfs_throttled_periods_total{namespace=\"perf-lab\",pod=~\"pricing-engine.*\",container=\"pricing-engine\"}[1m])) / sum(rate(container_cpu_cfs_periods_total{namespace=\"perf-lab\",pod=~\"pricing-engine.*\",container=\"pricing-engine\"}[1m]))",
+          "legendFormat": "part de periodes limitees"
+        }
+      ]
+    }
+  ]
+}
