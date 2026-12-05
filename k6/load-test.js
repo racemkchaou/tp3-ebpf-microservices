@@ -21,8 +21,8 @@ const scenarios = {
     executor: 'ramping-arrival-rate',
     startRate: 20,
     timeUnit: '1s',
-    preAllocatedVUs: 100,
-    maxVUs: 1000,
+    preAllocatedVUs: 150,
+    maxVUs: 400,
     stages: [
       { target: 50, duration: '1m' },
       { target: 75, duration: '1m' },
@@ -42,6 +42,7 @@ export default function () {
   const payload = JSON.stringify({ item: 'laptop', quantity: 2 });
   const res = http.post(`${BASE_URL}/order`, payload, {
     headers: { 'Content-Type': 'application/json' },
+    timeout: '2s',
   });
   check(res, { 'statut 200': (r) => r.status === 200 });
 }
